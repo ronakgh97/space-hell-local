@@ -2,14 +2,15 @@ use crate::entities::Position;
 
 pub enum Weapon {
     Bullet {
-        x: f64,
-        y: f64,
+        position: Position,
     },
-    Ray {
-        starting_position: Position,
-        ending_position: Position,
+    ChargedShot {
+        position: Position,
+        charged_percentage: f32,
     },
     Missile {
         position: Position,
+        target: Position,
+        turn_rate: f32,
     },
 }

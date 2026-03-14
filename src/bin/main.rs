@@ -3,6 +3,7 @@ use macroquad::prelude::*;
 use space_hell::args::{ClientArgs, ClientCommands};
 use space_hell::entities::player::{Player, Spaceship};
 use space_hell::render::ui::draw_debug;
+use space_hell::render::{load_player_texture, load_space_texture};
 use space_hell::system::state::GameState;
 use space_hell::{render_game, update_all_systems};
 use uuid::Uuid;
@@ -13,20 +14,21 @@ async fn main() -> anyhow::Result<()> {
 
     match cli_args.command {
         Some(ClientCommands::Play { name }) => {
-            let local_assets = load_local_assets().await?;
-            let (space_texture, spaceship_texture) = local_assets;
-
-            let uuid = Uuid::new_v4().as_u128();
-
+            let player_spaceship_texture = load_player_texture().await?;
+            let space_background_texture = load_space_texture().await?;
             let spaceship = Spaceship::spawn_at(0.0, 0.0);
-            let player = Player::new(uuid, &name, spaceship);
+            let player = Player::new(Uuid::new_v4().as_u128(), &name, spaceship);
             let mut game_state = GameState::new(player);
 
             loop {
                 let delta = get_frame_time();
                 show_mouse(false);
                 update_all_systems(&mut game_state, delta);
-                render_game(&game_state, &space_texture, &spaceship_texture);
+                render_game(
+                    &game_state,
+                    &space_background_texture,
+                    &player_spaceship_texture,
+                );
                 draw_debug(&game_state);
                 next_frame().await;
             }
@@ -45,12 +47,6 @@ fn window_conf() -> Conf {
         window_resizable: false,
         ..Default::default()
     }
-}
-
-pub async fn load_local_assets() -> anyhow::Result<(Texture2D, Texture2D)> {
-    let space_texture = load_texture("assets/Space Background.png").await?;
-    let spaceship_texture = load_texture("assets/Spaceship_1.png").await?;
-    Ok((space_texture, spaceship_texture))
 }
 
 async fn draw_ascii() {

@@ -1,4 +1,4 @@
- use crate::entities::player::Player;
+use crate::entities::player::Player;
 use crate::system::state::GameState;
 use macroquad::prelude::*;
 use std::f32::consts::PI;
@@ -35,7 +35,7 @@ pub fn render_spaceship(player: &Player, texture: &Texture2D) {
         DrawTextureParams {
             dest_size: Some(vec2(w, h)),
             rotation,
-            flip_y: true,
+            flip_y: true, // corrects Camera2D positive zoom_y vertical flip
             ..Default::default()
         },
     );

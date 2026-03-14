@@ -29,7 +29,13 @@ impl Spaceship {
             rotation: 0.0,
             velocity: vec2(0.0, 0.0),
             angular_velocity: 0.0,
-            weapon: Weapon::Bullet { x: 0.0, y: 0.0 },
+            weapon: Weapon::Bullet {
+                position: Position {
+                    x,
+                    y,
+                    normal: vec2(0.0, 1.0),
+                },
+            },
         }
     }
 
@@ -51,7 +57,13 @@ impl Spaceship {
             rotation: 0.0,
             velocity: vec2(0.0, 0.0),
             angular_velocity: 0.0,
-            weapon: Weapon::Bullet { x: 0.0, y: 0.0 },
+            weapon: Weapon::Bullet {
+                position: Position {
+                    x: random_x,
+                    y: random_y,
+                    normal: vec2(0.0, 1.0),
+                },
+            },
         }
     }
 }

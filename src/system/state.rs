@@ -13,7 +13,7 @@ const TURN_TORQUE: f32 = 6.0;
 const LINEAR_DRAG: f32 = 0.995;
 const ANGULAR_DRAG: f32 = 0.98;
 
-const BASE_CAMERA_ZOOM: f32 = 1.55;
+const BASE_CAMERA_ZOOM: f32 = 1.75;
 const BASE_CAMERA_LERP: f32 = 2.25;
 const MOUSE_LERP: f32 = 0.25;
 
@@ -174,8 +174,8 @@ pub fn mouse_lerp(current_mouse_pos: &mut Vec2) {
 fn add_alive_movements(spaceship: &mut Spaceship, delta: f32) {
     let mut rng = rand::rng();
 
-    let random_x = rng.random_range(-25.0..25.0);
-    let random_y = rng.random_range(-25.0..25.0);
+    let random_x = rng.random_range(-50.0..50.0);
+    let random_y = rng.random_range(-50.0..50.0);
 
     spaceship.position.x += random_x * delta;
     spaceship.position.y += random_y * delta;

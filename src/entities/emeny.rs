@@ -17,4 +17,3 @@ pub enum EnemyType {
     Fast,
     Tank,
 }
-

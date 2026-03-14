@@ -9,7 +9,7 @@ use std::f32::consts::TAU;
 
 // NOTE: Macroquad places the TOP-LEFT corner of the texture at the given (x, y).
 // Drawing at (-width/2, -height/2) centres the background on world origin (0, 0),
-// so the background spans (-1500, -1500) → (1500, 1500) and the ship at (0, 0) starts
+// so the background spans (-1500, -1500) -> (1500, 1500) and the ship at (0, 0) starts
 // at the exact center of the image.
 pub fn render_background(texture2d: &Texture2D) {
     draw_texture(
