@@ -1,0 +1,206 @@
+use crate::entities::emeny::Enemy;
+use crate::entities::player::{Player, Spaceship};
+use dashmap::DashMap;
+use macroquad::input::{KeyCode, is_key_down, mouse_position};
+use macroquad::math::FloatExt;
+use macroquad::prelude::{Camera2D, Vec2, get_fps, screen_height, screen_width, vec2};
+use rand::RngExt;
+use std::f32::consts::{PI, TAU};
+
+const THRUST_FORCE: f32 = 175.0;
+const STRAFE_FORCE: f32 = 125.0;
+const TURN_TORQUE: f32 = 6.0;
+const LINEAR_DRAG: f32 = 0.995;
+const ANGULAR_DRAG: f32 = 0.98;
+
+const BASE_CAMERA_ZOOM: f32 = 1.55;
+const BASE_CAMERA_LERP: f32 = 2.25;
+const MOUSE_LERP: f32 = 0.25;
+
+pub struct GameState {
+    pub player: Player,
+    pub enemy_map: DashMap<u128, Enemy>,
+    pub camera: WorldCamera,
+}
+
+impl GameState {
+    pub fn new(player: Player) -> Self {
+        let camera = WorldCamera::new(
+            player.spaceship.position.x,
+            player.spaceship.position.y,
+            BASE_CAMERA_ZOOM,
+        );
+        Self {
+            player,
+            enemy_map: DashMap::new(),
+            camera,
+        }
+    }
+}
+
+pub struct WorldCamera {
+    pub position: Vec2,
+    pub rotation: f32,
+    pub target_position: Vec2,
+    pub zoom_factor: f32,
+}
+
+impl WorldCamera {
+    pub fn new(x: f32, y: f32, zoom: f32) -> Self {
+        Self {
+            position: vec2(x, y),
+            rotation: 0.0,
+            target_position: vec2(x, y),
+            zoom_factor: zoom,
+        }
+    }
+
+    #[inline(always)]
+    fn update(&mut self, target: &Spaceship, delta: f32) {
+        self.target_position = vec2(target.position.x, target.position.y);
+
+        let speed = target.velocity.length();
+        let speed_ratio = (speed / target.max_speed).clamp(0.0, 1.0);
+
+        let target_zoom = BASE_CAMERA_ZOOM - speed_ratio * 0.75;
+        let target_lerp = BASE_CAMERA_LERP + speed_ratio * 6.75;
+
+        self.zoom_factor = self.zoom_factor.lerp(target_zoom, 1.75 * delta);
+
+        let position_lerp_factor = target_lerp * delta;
+
+        self.position = self
+            .position
+            .lerp(self.target_position, position_lerp_factor);
+    }
+
+    #[inline(always)]
+    pub fn active_camera(&self) -> Camera2D {
+        let zoom_x = 2.0 / screen_width();
+        let zoom_y = 2.0 / screen_height();
+        Camera2D {
+            target: self.position,
+            rotation: self.rotation.to_degrees(),
+            zoom: vec2(zoom_x * self.zoom_factor, zoom_y * self.zoom_factor),
+            ..Default::default()
+        }
+    }
+}
+
+#[inline(always)]
+pub fn update_camera(game_state: &mut GameState, delta_time: f32) {
+    game_state
+        .camera
+        .update(&game_state.player.spaceship, delta_time);
+}
+
+#[inline(always)]
+pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
+    let spaceship = &mut game_state.player.spaceship;
+    let normal = spaceship.position.normal;
+
+    let forward = normal;
+    let backward = -normal;
+    let left = vec2(normal.y, -normal.x);
+    let right = vec2(-normal.y, normal.x);
+
+    let mut force = vec2(0.0, 0.0);
+
+    if is_key_down(KeyCode::W) {
+        force += forward * THRUST_FORCE;
+    }
+    if is_key_down(KeyCode::S) {
+        force += backward * THRUST_FORCE;
+    }
+    if is_key_down(KeyCode::A) {
+        force += left * STRAFE_FORCE;
+    }
+    if is_key_down(KeyCode::D) {
+        force += right * STRAFE_FORCE;
+    }
+
+    spaceship.velocity += force * time_delta;
+}
+
+/// Updates the spaceship's rotation via angular velocity (torque)
+#[inline(always)]
+pub fn handle_aiming(spaceship: &mut Spaceship, camera: &WorldCamera, delta: f32) {
+    let target = calculate_aim_angle(spaceship, camera);
+
+    let diff = (target - spaceship.rotation + PI).rem_euclid(TAU) - PI;
+
+    let torque = diff.clamp(-1.0, 1.0) * TURN_TORQUE;
+    spaceship.angular_velocity += torque * delta;
+
+    spaceship.position.normal = vec2(spaceship.rotation.cos(), spaceship.rotation.sin());
+}
+
+/// Applies drag to velocity and angular velocity, then integrates position/rotation
+#[inline(always)]
+pub fn movement_step(spaceship: &mut Spaceship, delta: f32) {
+    let frames = delta * get_fps() as f32;
+    let linear_decay = LINEAR_DRAG.powf(frames);
+    let angular_decay = ANGULAR_DRAG.powf(frames);
+
+    spaceship.velocity *= linear_decay;
+    spaceship.angular_velocity *= angular_decay;
+
+    let speed = spaceship.velocity.length();
+    if speed > spaceship.max_speed {
+        spaceship.velocity = spaceship.velocity.normalize() * spaceship.max_speed;
+    }
+
+    spaceship.position.x += spaceship.velocity.x * delta;
+    spaceship.position.y += spaceship.velocity.y * delta;
+    spaceship.rotation += spaceship.angular_velocity * delta;
+
+    add_alive_movements(spaceship, delta);
+
+    // Experimental
+    // let to_lerp = spaceship.rotation + spaceship.angular_velocity * delta;                                                                 • rust
+    // spaceship.rotation = lerp_angle(spaceship.rotation, to_lerp, 0.5);
+
+    spaceship.position.normal = vec2(spaceship.rotation.cos(), spaceship.rotation.sin());
+}
+
+#[inline(always)]
+pub fn mouse_lerp(current_mouse_pos: &mut Vec2) {
+    let get_mouse = mouse_position();
+    let target = vec2(get_mouse.0, get_mouse.1);
+    *current_mouse_pos = target.lerp(*current_mouse_pos, MOUSE_LERP);
+}
+
+#[inline(always)]
+fn add_alive_movements(spaceship: &mut Spaceship, delta: f32) {
+    let mut rng = rand::rng();
+
+    let random_x = rng.random_range(-25.0..25.0);
+    let random_y = rng.random_range(-25.0..25.0);
+
+    spaceship.position.x += random_x * delta;
+    spaceship.position.y += random_y * delta;
+}
+
+/// Interpolates between two angles, correctly handling wraparound at 2*PI radians.
+/// Rem_euclid always returns a positive value, giving a clean [-PI, PI] wrap
+#[allow(unused)]
+#[inline(always)]
+pub fn lerp_angle(current: f32, target: f32, t: f32) -> f32 {
+    let diff = (target - current + PI).rem_euclid(TAU) - PI;
+    current + diff * t.clamp(0.0, 1.0)
+}
+
+#[inline(always)]
+fn calculate_aim_angle(spaceship: &Spaceship, camera: &WorldCamera) -> f32 {
+    let (mouse_x, mouse_y) = mouse_position();
+    let half_w = screen_width() / 2.0;
+    let half_h = screen_height() / 2.0;
+
+    let ship_screen_x = spaceship.position.x - camera.position.x + half_w;
+    let ship_screen_y = spaceship.position.y - camera.position.y + half_h;
+
+    let dx = mouse_x - ship_screen_x;
+    let dy = mouse_y - ship_screen_y;
+
+    dy.atan2(dx)
+}
