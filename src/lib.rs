@@ -4,10 +4,8 @@ pub mod render;
 pub mod system;
 
 use crate::render::entities::draw_spaceship;
-use crate::render::ui::{draw_crosshair, render_background};
-use crate::system::state::{
-    GameState, handle_aiming, handle_movements, mouse_lerp, movement_step, update_camera,
-};
+use crate::render::ui::draw_crosshair;
+use crate::system::state::{GameState, handle_aiming, handle_movements, mouse_lerp, movement_step};
 use macroquad::input::mouse_position;
 use macroquad::prelude::{Texture2D, Vec2, set_camera, set_default_camera};
 
@@ -17,18 +15,18 @@ pub fn update_all_systems(game_state: &mut GameState, delta: f32) {
     handle_aiming(&mut game_state.player.spaceship, &game_state.camera, delta);
     handle_movements(game_state, delta);
     movement_step(&mut game_state.player.spaceship, delta);
-    update_camera(game_state, delta);
+    game_state
+        .camera
+        .update(&game_state.player.spaceship, delta);
 }
 
-pub fn render_game(
-    game_state: &GameState,
-    background_texture: &Texture2D,
-    spaceship_texture: &Texture2D,
-) {
+pub fn render_game(game_state: &GameState, spaceship_texture: &Texture2D) {
     let camera = &game_state.camera;
 
     set_camera(&camera.active_camera());
-    render_background(background_texture);
+    game_state
+        .procedural_space
+        .render(camera.position.x, camera.position.y);
     draw_spaceship(game_state, spaceship_texture);
 
     set_default_camera();

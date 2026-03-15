@@ -20,7 +20,7 @@ impl Spaceship {
         Spaceship {
             base_health: 100.0,
             base_atk: 10.0,
-            max_speed: 250.0,
+            max_speed: 475.0,
             position: Position {
                 x,
                 y,
@@ -48,7 +48,7 @@ impl Spaceship {
         Spaceship {
             base_health: 100.0,
             base_atk: 10.0,
-            max_speed: 250.0,
+            max_speed: 475.0,
             position: Position {
                 x: random_x,
                 y: random_y,

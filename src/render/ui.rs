@@ -2,7 +2,7 @@ use crate::system::state::GameState;
 use macroquad::camera::set_default_camera;
 use macroquad::color::{GREEN, RED, WHITE};
 use macroquad::input::mouse_position;
-use macroquad::prelude::{Texture2D, draw_line, draw_text, draw_texture};
+use macroquad::prelude::{Texture2D, draw_line, draw_text, draw_texture, get_fps};
 use macroquad::shapes::draw_circle_lines;
 use rand::RngExt;
 use std::f32::consts::TAU;
@@ -11,7 +11,8 @@ use std::f32::consts::TAU;
 // Drawing at (-width/2, -height/2) centres the background on world origin (0, 0),
 // so the background spans (-1500, -1500) -> (1500, 1500) and the ship at (0, 0) starts
 // at the exact center of the image.
-pub fn render_background(texture2d: &Texture2D) {
+#[allow(unused)]
+pub fn render_static_background(texture2d: &Texture2D) {
     draw_texture(
         texture2d,
         -texture2d.width() / 2.0,
@@ -103,6 +104,35 @@ pub fn draw_debug(game_state: &GameState) {
         &format!("Angular Vel: {:.2}", ship.angular_velocity),
         10.0,
         170.0,
+        20.0,
+        GREEN,
+    );
+    draw_text(&format!("FPS: {}", get_fps()), 10.0, 220.0, 20.0, GREEN);
+
+    let proc_stats = game_state
+        .procedural_space
+        .get_debug_stats(camera.position.x, camera.position.y);
+    draw_text(
+        &format!(
+            "Cell: ({}, {})",
+            proc_stats.current_cell_x, proc_stats.current_cell_y
+        ),
+        10.0,
+        245.0,
+        20.0,
+        GREEN,
+    );
+    draw_text(
+        &format!("Cells in range: {}", proc_stats.cells_in_range),
+        10.0,
+        270.0,
+        20.0,
+        GREEN,
+    );
+    draw_text(
+        &format!("Total stars: {}", proc_stats.total_stars),
+        10.0,
+        320.0,
         20.0,
         GREEN,
     );

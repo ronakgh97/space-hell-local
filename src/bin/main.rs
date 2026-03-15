@@ -1,9 +1,12 @@
 use clap::Parser;
-use macroquad::prelude::*;
+use macroquad::input::show_mouse;
+use macroquad::time::get_frame_time;
+use macroquad::window::{Conf, next_frame};
 use space_hell::args::{ClientArgs, ClientCommands};
 use space_hell::entities::player::{Player, Spaceship};
+use space_hell::render::load_player_texture;
 use space_hell::render::ui::draw_debug;
-use space_hell::render::{load_player_texture, load_space_texture};
+use space_hell::system::procedural::ProceduralSpace;
 use space_hell::system::state::GameState;
 use space_hell::{render_game, update_all_systems};
 use uuid::Uuid;
@@ -12,23 +15,27 @@ use uuid::Uuid;
 async fn main() -> anyhow::Result<()> {
     let cli_args = ClientArgs::parse();
 
+    use ::rand::RngExt;
+    let mut rng = rand::rng();
+
     match cli_args.command {
-        Some(ClientCommands::Play { name }) => {
+        Some(ClientCommands::Play { name, world_seed }) => {
             let player_spaceship_texture = load_player_texture().await?;
-            let space_background_texture = load_space_texture().await?;
-            let spaceship = Spaceship::spawn_at(0.0, 0.0);
-            let player = Player::new(Uuid::new_v4().as_u128(), &name, spaceship);
-            let mut game_state = GameState::new(player);
+            let uuid = Uuid::new_v4().as_u128();
+
+            let random: u64 = rng.random_range(0..128);
+
+            let seed = world_seed.unwrap_or(random);
+            let procedural = ProceduralSpace::new(seed, 2048.0);
+            let spaceship = Spaceship::random_spawn(128.0, 128.0);
+            let player = Player::new(uuid, &name, spaceship);
+            let mut game_state = GameState::new(player, procedural);
 
             loop {
                 let delta = get_frame_time();
                 show_mouse(false);
                 update_all_systems(&mut game_state, delta);
-                render_game(
-                    &game_state,
-                    &space_background_texture,
-                    &player_spaceship_texture,
-                );
+                render_game(&game_state, &player_spaceship_texture);
                 draw_debug(&game_state);
                 next_frame().await;
             }
@@ -41,10 +48,11 @@ async fn main() -> anyhow::Result<()> {
 fn window_conf() -> Conf {
     Conf {
         window_title: "Hell Space".to_string(),
-        window_width: 960,
         window_height: 800,
+        window_width: 960,
         sample_count: 4096,
         window_resizable: false,
+        fullscreen: false,
         ..Default::default()
     }
 }

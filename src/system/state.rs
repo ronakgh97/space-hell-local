@@ -1,5 +1,6 @@
 use crate::entities::emeny::Enemy;
 use crate::entities::player::{Player, Spaceship};
+use crate::system::procedural::ProceduralSpace;
 use dashmap::DashMap;
 use macroquad::input::{KeyCode, is_key_down, mouse_position};
 use macroquad::math::FloatExt;
@@ -7,24 +8,25 @@ use macroquad::prelude::{Camera2D, Vec2, get_fps, screen_height, screen_width, v
 use rand::RngExt;
 use std::f32::consts::{PI, TAU};
 
-const THRUST_FORCE: f32 = 175.0;
-const STRAFE_FORCE: f32 = 125.0;
+const THRUST_FORCE: f32 = 225.0;
+const STRAFE_FORCE: f32 = 155.0;
 const TURN_TORQUE: f32 = 6.0;
-const LINEAR_DRAG: f32 = 0.995;
-const ANGULAR_DRAG: f32 = 0.98;
+const LINEAR_DRAG: f32 = 0.997;
+const ANGULAR_DRAG: f32 = 0.99;
 
-const BASE_CAMERA_ZOOM: f32 = 1.75;
-const BASE_CAMERA_LERP: f32 = 2.25;
+const BASE_CAMERA_ZOOM: f32 = 1.55;
+const BASE_CAMERA_LERP: f32 = 2.05;
 const MOUSE_LERP: f32 = 0.25;
 
 pub struct GameState {
     pub player: Player,
     pub enemy_map: DashMap<u128, Enemy>,
     pub camera: WorldCamera,
+    pub procedural_space: ProceduralSpace,
 }
 
 impl GameState {
-    pub fn new(player: Player) -> Self {
+    pub fn new(player: Player, procedural_space: ProceduralSpace) -> Self {
         let camera = WorldCamera::new(
             player.spaceship.position.x,
             player.spaceship.position.y,
@@ -34,6 +36,7 @@ impl GameState {
             player,
             enemy_map: DashMap::new(),
             camera,
+            procedural_space,
         }
     }
 }
@@ -56,13 +59,13 @@ impl WorldCamera {
     }
 
     #[inline(always)]
-    fn update(&mut self, target: &Spaceship, delta: f32) {
+    pub(crate) fn update(&mut self, target: &Spaceship, delta: f32) {
         self.target_position = vec2(target.position.x, target.position.y);
 
         let speed = target.velocity.length();
         let speed_ratio = (speed / target.max_speed).clamp(0.0, 1.0);
 
-        let target_zoom = BASE_CAMERA_ZOOM - speed_ratio * 0.75;
+        let target_zoom = BASE_CAMERA_ZOOM - speed_ratio * 0.55;
         let target_lerp = BASE_CAMERA_LERP + speed_ratio * 6.75;
 
         self.zoom_factor = self.zoom_factor.lerp(target_zoom, 1.75 * delta);
@@ -85,13 +88,6 @@ impl WorldCamera {
             ..Default::default()
         }
     }
-}
-
-#[inline(always)]
-pub fn update_camera(game_state: &mut GameState, delta_time: f32) {
-    game_state
-        .camera
-        .update(&game_state.player.spaceship, delta_time);
 }
 
 #[inline(always)]

@@ -44,7 +44,7 @@ pub fn render_spaceship(player: &Player, texture: &Texture2D) {
         &player.name,
         pos.x - measure_text(&player.name, None, 20, 1.0).width / 2.0,
         pos.y - NAME_OFFSET_Y,
-        20.0,
+        15.0,
         WHITE,
     );
 }

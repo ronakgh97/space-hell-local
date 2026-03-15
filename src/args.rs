@@ -4,7 +4,7 @@ use clap::{Parser, Subcommand};
 #[command(
     name = "space-hell",
     version = "1.0.0-beta",
-    about = "Space Hell: a 2D arcade space shooter game with multiplayer support",
+    about = "Space Hell: a 2D arcade space shooter game with split mode support",
     long_about = ""
 )]
 pub struct ClientArgs {
@@ -17,7 +17,11 @@ pub enum ClientCommands {
     /// Play N Enjoy the game
     Play {
         /// Your player name
-        #[arg(short, long, default_value = "Lonely_Player97")]
+        #[arg(short, long, default_value = "Lonely_Player")]
         name: String,
+        
+        // Optional world seed for procedural generation (default: random)
+        #[arg(short, long)]
+        world_seed: Option<u64>
     },
 }
