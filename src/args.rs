@@ -19,9 +19,13 @@ pub enum ClientCommands {
         /// Your player name
         #[arg(short, long, default_value = "Lonely_Player")]
         name: String,
-        
+
+        /// Start in fullscreen mode (default: false)
+        #[arg(short, long, default_value = "false")]
+        fullscreen: bool,
+
         // Optional world seed for procedural generation (default: random)
         #[arg(short, long)]
-        world_seed: Option<u64>
+        world_seed: Option<u64>,
     },
 }

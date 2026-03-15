@@ -8,6 +8,8 @@ pub struct Spaceship {
     pub base_health: f32,
     pub base_atk: f32,
     pub max_speed: f32,
+    pub boost_capacity: f32,
+    pub max_boost_capacity: f32,
     pub position: Position,
     pub rotation: f32,
     pub velocity: Vec2,
@@ -20,7 +22,9 @@ impl Spaceship {
         Spaceship {
             base_health: 100.0,
             base_atk: 10.0,
-            max_speed: 475.0,
+            max_speed: 525.0,
+            boost_capacity: 0.0,
+            max_boost_capacity: 250.0,
             position: Position {
                 x,
                 y,
@@ -48,7 +52,9 @@ impl Spaceship {
         Spaceship {
             base_health: 100.0,
             base_atk: 10.0,
-            max_speed: 475.0,
+            max_speed: 525.0,
+            boost_capacity: 0.0,
+            max_boost_capacity: 250.0,
             position: Position {
                 x: random_x,
                 y: random_y,

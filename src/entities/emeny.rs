@@ -14,6 +14,5 @@ pub struct Enemy {
 
 pub enum EnemyType {
     Basic,
-    Fast,
     Elite,
 }

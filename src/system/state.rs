@@ -12,7 +12,7 @@ const THRUST_FORCE: f32 = 225.0;
 const STRAFE_FORCE: f32 = 155.0;
 const TURN_TORQUE: f32 = 6.0;
 const LINEAR_DRAG: f32 = 0.997;
-const ANGULAR_DRAG: f32 = 0.99;
+const ANGULAR_DRAG: f32 = 0.97;
 
 const BASE_CAMERA_ZOOM: f32 = 1.55;
 const BASE_CAMERA_LERP: f32 = 2.05;
@@ -59,13 +59,13 @@ impl WorldCamera {
     }
 
     #[inline(always)]
-    pub(crate) fn update(&mut self, target: &Spaceship, delta: f32) {
+    pub fn update(&mut self, target: &Spaceship, delta: f32) {
         self.target_position = vec2(target.position.x, target.position.y);
 
         let speed = target.velocity.length();
         let speed_ratio = (speed / target.max_speed).clamp(0.0, 1.0);
 
-        let target_zoom = BASE_CAMERA_ZOOM - speed_ratio * 0.55;
+        let target_zoom = BASE_CAMERA_ZOOM - speed_ratio * 0.45;
         let target_lerp = BASE_CAMERA_LERP + speed_ratio * 6.75;
 
         self.zoom_factor = self.zoom_factor.lerp(target_zoom, 1.75 * delta);
@@ -115,7 +115,21 @@ pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
         force += right * STRAFE_FORCE;
     }
 
+    // Boost force apply only to forward vector
+    if is_key_down(KeyCode::LeftShift) && spaceship.boost_capacity > 0.0 {
+        spaceship.boost_capacity -= 15.55 * time_delta;
+        force += forward * THRUST_FORCE * 1.75;
+    }
+
     spaceship.velocity += force * time_delta;
+}
+
+#[inline(always)]
+pub fn spaceship_refills(game_state: &mut GameState, delta: f32) {
+    let refill_rate = 2.555 * delta;
+    game_state.player.spaceship.boost_capacity = (game_state.player.spaceship.boost_capacity
+        + refill_rate)
+        .clamp(0.0, game_state.player.spaceship.max_boost_capacity);
 }
 
 /// Updates the spaceship's rotation via angular velocity (torque)
@@ -170,11 +184,19 @@ pub fn mouse_lerp(current_mouse_pos: &mut Vec2) {
 fn add_alive_movements(spaceship: &mut Spaceship, delta: f32) {
     let mut rng = rand::rng();
 
-    let random_x = rng.random_range(-50.0..50.0);
-    let random_y = rng.random_range(-50.0..50.0);
+    let speed_ratio = (spaceship.velocity.length() / spaceship.max_speed).clamp(0.1, 1.0);
+
+    let random_x = rng.random_range(-100.0 * speed_ratio - 25.0..100.0 * speed_ratio + 25.0);
+    let random_y = rng.random_range(-100.0 * speed_ratio - 25.0..100.0 * speed_ratio + 25.0);
 
     spaceship.position.x += random_x * delta;
     spaceship.position.y += random_y * delta;
+
+    // let target_x = spaceship.position.x + random_x * delta;
+    // let target_y = spaceship.position.y + random_y * delta;
+    //
+    // spaceship.position.x = spaceship.position.x.lerp(target_x, 2.0 * delta);
+    // spaceship.position.y = spaceship.position.y.lerp(target_y, 2.0 * delta);
 }
 
 /// Interpolates between two angles, correctly handling wraparound at 2*PI radians.

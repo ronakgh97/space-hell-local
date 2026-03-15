@@ -42,27 +42,29 @@ pub fn draw_debug(game_state: &GameState) {
     let ship = &game_state.player.spaceship;
     let (m_x, m_y) = mouse_position();
 
+    draw_text(&format!("FPS: {}", get_fps()), 10.0, 20.0, 20.0, GREEN);
+
     draw_text(
         &format!(
             "Camera: ({:.0}, {:.0})",
             camera.position.x, camera.position.y
         ),
         10.0,
-        20.0,
+        40.0,
         20.0,
         GREEN,
     );
     draw_text(
         &format!("Ship: ({:.0}, {:.0})", ship.position.x, ship.position.y),
         10.0,
-        45.0,
+        60.0,
         20.0,
         GREEN,
     );
     draw_text(
         &format!("Mouse: ({:.0}, {:.0})", m_x, m_y),
         10.0,
-        70.0,
+        80.0,
         20.0,
         GREEN,
     );
@@ -78,7 +80,7 @@ pub fn draw_debug(game_state: &GameState) {
             rotation_clamped.to_degrees()
         ),
         10.0,
-        95.0,
+        100.0,
         20.0,
         GREEN,
     );
@@ -96,18 +98,17 @@ pub fn draw_debug(game_state: &GameState) {
     draw_text(
         &format!("Velocity: {:.0} / {:.0}", vel_mag, ship.max_speed),
         10.0,
-        145.0,
+        140.0,
         20.0,
         GREEN,
     );
     draw_text(
         &format!("Angular Vel: {:.2}", ship.angular_velocity),
         10.0,
-        170.0,
+        160.0,
         20.0,
         GREEN,
     );
-    draw_text(&format!("FPS: {}", get_fps()), 10.0, 220.0, 20.0, GREEN);
 
     let proc_stats = game_state
         .procedural_space
@@ -118,21 +119,31 @@ pub fn draw_debug(game_state: &GameState) {
             proc_stats.current_cell_x, proc_stats.current_cell_y
         ),
         10.0,
-        245.0,
+        180.0,
         20.0,
         GREEN,
     );
     draw_text(
         &format!("Cells in range: {}", proc_stats.cells_in_range),
         10.0,
-        270.0,
+        200.0,
         20.0,
         GREEN,
     );
     draw_text(
         &format!("Total stars: {}", proc_stats.total_stars),
         10.0,
-        320.0,
+        220.0,
+        20.0,
+        GREEN,
+    );
+    draw_text(
+        &format!(
+            "Boost fuel: {}/{}",
+            ship.boost_capacity, ship.max_boost_capacity
+        ),
+        10.0,
+        240.0,
         20.0,
         GREEN,
     );
