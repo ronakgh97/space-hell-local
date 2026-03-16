@@ -23,7 +23,7 @@ impl Spaceship {
             base_health: 100.0,
             base_atk: 10.0,
             max_speed: 525.0,
-            boost_capacity: 0.0,
+            boost_capacity: 100.0,
             max_boost_capacity: 250.0,
             position: Position {
                 x,
@@ -53,7 +53,7 @@ impl Spaceship {
             base_health: 100.0,
             base_atk: 10.0,
             max_speed: 525.0,
-            boost_capacity: 0.0,
+            boost_capacity: 100.0,
             max_boost_capacity: 250.0,
             position: Position {
                 x: random_x,

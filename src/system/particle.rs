@@ -15,6 +15,8 @@ impl ParticleSystem {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
+    #[inline(always)]
     pub fn spawn(
         &mut self,
         x: f32,
@@ -32,6 +34,8 @@ impl ParticleSystem {
             .push(Particle::new(x, y, vx, vy, lifetime, r, g, b, a, scale));
     }
 
+    #[allow(clippy::too_many_arguments)]
+    #[inline(always)]
     pub fn spawn_range(
         &mut self,
         x: f32,

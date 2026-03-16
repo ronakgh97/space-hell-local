@@ -1,5 +1,6 @@
 use crate::entities::emeny::Enemy;
 use crate::entities::player::{Player, Spaceship};
+use crate::system::particle::ParticleSystem;
 use crate::system::procedural::ProceduralSpace;
 use dashmap::DashMap;
 use macroquad::input::{KeyCode, is_key_down, mouse_position};
@@ -11,11 +12,11 @@ use std::f32::consts::{PI, TAU};
 const THRUST_FORCE: f32 = 225.0;
 const STRAFE_FORCE: f32 = 155.0;
 const TURN_TORQUE: f32 = 6.0;
-const LINEAR_DRAG: f32 = 0.997;
-const ANGULAR_DRAG: f32 = 0.97;
+const LINEAR_DRAG: f32 = 0.999;
+const ANGULAR_DRAG: f32 = 0.98;
 
-const BASE_CAMERA_ZOOM: f32 = 1.55;
-const BASE_CAMERA_LERP: f32 = 2.05;
+const BASE_CAMERA_ZOOM: f32 = 1.75;
+const BASE_CAMERA_LERP: f32 = 2.00;
 const MOUSE_LERP: f32 = 0.25;
 
 pub struct GameState {
@@ -23,6 +24,7 @@ pub struct GameState {
     pub enemy_map: DashMap<u128, Enemy>,
     pub camera: WorldCamera,
     pub procedural_space: ProceduralSpace,
+    pub particle_system: ParticleSystem,
 }
 
 impl GameState {
@@ -37,6 +39,7 @@ impl GameState {
             enemy_map: DashMap::new(),
             camera,
             procedural_space,
+            particle_system: ParticleSystem::new(),
         }
     }
 }
@@ -65,7 +68,7 @@ impl WorldCamera {
         let speed = target.velocity.length();
         let speed_ratio = (speed / target.max_speed).clamp(0.0, 1.0);
 
-        let target_zoom = BASE_CAMERA_ZOOM - speed_ratio * 0.45;
+        let target_zoom = BASE_CAMERA_ZOOM - speed_ratio * 0.75;
         let target_lerp = BASE_CAMERA_LERP + speed_ratio * 6.75;
 
         self.zoom_factor = self.zoom_factor.lerp(target_zoom, 1.75 * delta);
@@ -115,10 +118,63 @@ pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
         force += right * STRAFE_FORCE;
     }
 
-    // Boost force apply only to forward vector
     if is_key_down(KeyCode::LeftShift) && spaceship.boost_capacity > 0.0 {
         spaceship.boost_capacity -= 15.55 * time_delta;
         force += forward * THRUST_FORCE * 1.75;
+
+        let back_x = spaceship.position.x - forward.x * 24.0;
+        let back_y = spaceship.position.y - forward.y * 24.0;
+
+        // Blue thrust
+        game_state.particle_system.spawn_range(
+            back_x, back_y, -60.0, 60.0, 50.0, 100.0, 0.2, 0.6, 0.5, 2.5, 0.3, 0.7, 1.0, 0.7,
+        );
+    }
+
+    let speed_ratio = (spaceship.velocity.length() / spaceship.max_speed).clamp(0.0, 1.0);
+
+    // TODO: Add more factors
+    if spaceship.velocity.length() > spaceship.max_speed * 0.5 {
+        let left_wing_x = spaceship.position.x + left.x * 24.0;
+        let left_wing_y = spaceship.position.y + left.y * 24.0;
+        let right_wing_x = spaceship.position.x + right.x * 24.0;
+        let right_wing_y = spaceship.position.y + right.y * 24.0;
+
+        // Left wing trail
+        game_state.particle_system.spawn_range(
+            left_wing_x,
+            left_wing_y,
+            -2.0,
+            2.0,
+            -5.0,
+            5.0,
+            0.6,
+            1.8,
+            0.3,
+            0.8,
+            0.75,
+            0.75,
+            0.75,
+            speed_ratio,
+        );
+
+        // Right wing trail
+        game_state.particle_system.spawn_range(
+            right_wing_x,
+            right_wing_y,
+            -2.0,
+            2.0,
+            -5.0,
+            5.0,
+            0.6,
+            1.8,
+            0.3,
+            0.8,
+            0.75,
+            0.75,
+            0.75,
+            speed_ratio,
+        );
     }
 
     spaceship.velocity += force * time_delta;
@@ -126,6 +182,7 @@ pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
 
 #[inline(always)]
 pub fn spaceship_refills(game_state: &mut GameState, delta: f32) {
+    // TODO: Add refill cooldown
     let refill_rate = 2.555 * delta;
     game_state.player.spaceship.boost_capacity = (game_state.player.spaceship.boost_capacity
         + refill_rate)

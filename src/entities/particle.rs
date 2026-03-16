@@ -1,3 +1,4 @@
+#[allow(clippy::too_many_arguments)]
 #[derive(Clone, Debug)]
 pub struct Particle {
     pub x: f32,
@@ -13,6 +14,7 @@ pub struct Particle {
     pub scale: f32,
 }
 
+#[allow(clippy::too_many_arguments)]
 impl Particle {
     pub fn new(
         x: f32,

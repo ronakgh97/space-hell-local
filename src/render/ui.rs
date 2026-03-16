@@ -140,10 +140,21 @@ pub fn draw_debug(game_state: &GameState) {
     draw_text(
         &format!(
             "Boost fuel: {}/{}",
-            ship.boost_capacity, ship.max_boost_capacity
+            ship.boost_capacity.floor(),
+            ship.max_boost_capacity
         ),
         10.0,
         240.0,
+        20.0,
+        GREEN,
+    );
+    draw_text(
+        &format!(
+            "Particles no: {}",
+            game_state.particle_system.particles.len()
+        ),
+        10.0,
+        260.0,
         20.0,
         GREEN,
     );
