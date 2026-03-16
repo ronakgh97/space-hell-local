@@ -1,3 +1,4 @@
+use crate::system::to_normalized_rgba;
 #[allow(unused)]
 use macroquad::color::{Color, RED, YELLOW};
 #[allow(unused)]
@@ -239,11 +240,18 @@ fn hash_coordinates(cell_x: i32, cell_y: i32, world_seed: u64) -> u64 {
 #[inline(always)]
 fn choose_random_color(rng: &mut StdRng) -> [f32; 4] {
     let choice = rng.random_range(0..16);
+
+    let light_blue = to_normalized_rgba(173, 216, 230, 7);
+    let light_yellow = to_normalized_rgba(255, 255, 224, 8);
+    let light_grey = to_normalized_rgba(211, 211, 211, 7);
+    let white = to_normalized_rgba(255, 255, 255, 8);
+    let light_cyan = to_normalized_rgba(224, 255, 255, 6);
+
     match choice {
-        0..2 => [1.0, 1.0, 1.0, 1.0],
-        2..5 => [0.9, 0.95, 1.0, 1.0],
-        5..8 => [1.0, 0.95, 0.9, 1.0],
-        8..14 => [0.8, 0.9, 1.0, 1.0],
-        _ => [1.0, 1.0, 1.0, 1.0], // Default white
+        0..2 => light_grey,
+        2..5 => light_blue,
+        5..8 => light_yellow,
+        8..14 => light_cyan,
+        _ => white,
     }
 }

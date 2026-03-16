@@ -7,6 +7,7 @@ pub const PLAYER_SPACESHIP: &[u8] = include_bytes!("../../assets/Player.png");
 pub const BASIC_ENEMY_SPACESHIP: &[u8] = include_bytes!("../../assets/Basic.png");
 pub const ELITE_ENEMY_SPACESHIP: &[u8] = include_bytes!("../../assets/Elite.png");
 pub const BULLET: &[u8] = include_bytes!("../../assets/Bullet.png");
+pub const SMOKE: &[u8] = include_bytes!("../../assets/Smoke.png");
 
 pub async fn load_player_texture() -> anyhow::Result<Texture2D> {
     let player_texture = Texture2D::from_file_with_format(PLAYER_SPACESHIP, Some(ImageFormat::Png));
@@ -32,4 +33,10 @@ pub async fn load_bullet_texture() -> anyhow::Result<Texture2D> {
     let bullet_texture = Texture2D::from_file_with_format(BULLET, Some(ImageFormat::Png));
     bullet_texture.set_filter(FilterMode::Linear);
     Ok(bullet_texture)
+}
+
+pub async fn load_smoke_texture() -> anyhow::Result<Texture2D> {
+    let smoke_texture = Texture2D::from_file_with_format(SMOKE, Some(ImageFormat::Png));
+    smoke_texture.set_filter(FilterMode::Nearest);
+    Ok(smoke_texture)
 }

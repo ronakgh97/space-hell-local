@@ -22,13 +22,13 @@ impl Spaceship {
         Spaceship {
             base_health: 100.0,
             base_atk: 10.0,
-            max_speed: 525.0,
+            max_speed: 575.0,
             boost_capacity: 100.0,
             max_boost_capacity: 250.0,
             position: Position {
                 x,
                 y,
-                normal: vec2(0.0, 1.0),
+                normal: vec2(1.0, 0.0),
             },
             rotation: 0.0,
             velocity: vec2(0.0, 0.0),
@@ -52,13 +52,13 @@ impl Spaceship {
         Spaceship {
             base_health: 100.0,
             base_atk: 10.0,
-            max_speed: 525.0,
+            max_speed: 575.0,
             boost_capacity: 100.0,
             max_boost_capacity: 250.0,
             position: Position {
                 x: random_x,
                 y: random_y,
-                normal: vec2(0.0, 1.0),
+                normal: vec2(1.0, 0.0),
             },
             rotation: 0.0,
             velocity: vec2(0.0, 0.0),
@@ -67,7 +67,7 @@ impl Spaceship {
                 position: Position {
                     x: random_x,
                     y: random_y,
-                    normal: vec2(0.0, 1.0),
+                    normal: vec2(1.0, 0.0),
                 },
             },
         }

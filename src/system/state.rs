@@ -18,7 +18,6 @@ const ANGULAR_DRAG: f32 = 0.98;
 const BASE_CAMERA_ZOOM: f32 = 1.75;
 const BASE_CAMERA_LERP: f32 = 2.00;
 const MOUSE_LERP: f32 = 0.25;
-
 pub struct GameState {
     pub player: Player,
     pub enemy_map: DashMap<u128, Enemy>,
@@ -118,8 +117,8 @@ pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
         force += right * STRAFE_FORCE;
     }
 
-    if is_key_down(KeyCode::LeftShift) && spaceship.boost_capacity > 0.0 {
-        spaceship.boost_capacity -= 15.55 * time_delta;
+    if is_key_down(KeyCode::LeftShift) && spaceship.boost_capacity > 5.0 {
+        spaceship.boost_capacity -= 15.00 * time_delta;
         force += forward * THRUST_FORCE * 1.75;
 
         let back_x = spaceship.position.x - forward.x * 24.0;
@@ -127,7 +126,12 @@ pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
 
         // Blue thrust
         game_state.particle_system.spawn_range(
-            back_x, back_y, -60.0, 60.0, 50.0, 100.0, 0.2, 0.6, 0.5, 2.5, 0.3, 0.7, 1.0, 0.7,
+            back_x, back_y, -60.0, 60.0, 50.0, 100.0, 0.1, 0.4, 0.5, 2.5, 0.3, 0.7, 1.0, 0.7,
+        );
+
+        // White inner thurst
+        game_state.particle_system.spawn_range(
+            back_x, back_y, -20.0, 20.0, 20.0, 50.0, 0.1, 0.2, 0.5, 2.0, 0.75, 0.75, 0.75, 1.0,
         );
     }
 
@@ -145,11 +149,11 @@ pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
             left_wing_x,
             left_wing_y,
             -2.0,
+            1.0,
+            -2.0,
             2.0,
-            -5.0,
-            5.0,
-            0.6,
-            1.8,
+            0.4,
+            0.8,
             0.3,
             0.8,
             0.75,
@@ -163,11 +167,11 @@ pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
             right_wing_x,
             right_wing_y,
             -2.0,
+            1.0,
+            -2.0,
             2.0,
-            -5.0,
-            5.0,
-            0.6,
-            1.8,
+            0.4,
+            0.8,
             0.3,
             0.8,
             0.75,
@@ -183,7 +187,7 @@ pub fn handle_movements(game_state: &mut GameState, time_delta: f32) {
 #[inline(always)]
 pub fn spaceship_refills(game_state: &mut GameState, delta: f32) {
     // TODO: Add refill cooldown
-    let refill_rate = 2.555 * delta;
+    let refill_rate = 2.5 * delta;
     game_state.player.spaceship.boost_capacity = (game_state.player.spaceship.boost_capacity
         + refill_rate)
         .clamp(0.0, game_state.player.spaceship.max_boost_capacity);

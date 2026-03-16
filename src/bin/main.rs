@@ -4,8 +4,8 @@ use macroquad::time::get_frame_time;
 use macroquad::window::{Conf, next_frame, set_fullscreen};
 use space_hell::args::{ClientArgs, ClientCommands};
 use space_hell::entities::player::{Player, Spaceship};
-use space_hell::render::load_player_texture;
 use space_hell::render::ui::draw_debug;
+use space_hell::render::{load_player_texture, load_smoke_texture};
 use space_hell::system::procedural::ProceduralSpace;
 use space_hell::system::state::GameState;
 use space_hell::{render_game, update_all_systems};
@@ -25,8 +25,9 @@ async fn main() -> anyhow::Result<()> {
             fullscreen,
         }) => {
             let player_spaceship_texture = load_player_texture().await?;
-            let uuid = Uuid::new_v4().as_u128();
+            let smoke_texture = load_smoke_texture().await?;
 
+            let uuid = Uuid::new_v4().as_u128();
             let random: u64 = rng.random_range(0..1024);
 
             let seed = world_seed.unwrap_or(random);
@@ -41,7 +42,11 @@ async fn main() -> anyhow::Result<()> {
                 let delta = get_frame_time();
                 show_mouse(false);
                 update_all_systems(&mut game_state, delta);
-                render_game(&game_state, &player_spaceship_texture);
+                render_game(
+                    &game_state,
+                    &player_spaceship_texture,
+                    Option::from(&smoke_texture),
+                );
                 draw_debug(&game_state);
 
                 if is_key_pressed(KeyCode::Escape) {

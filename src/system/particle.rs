@@ -1,11 +1,10 @@
 use crate::entities::particle::Particle;
-use macroquad::prelude::{Color, draw_circle};
-use macroquad::shapes::draw_poly;
+use macroquad::prelude::{Color, Texture2D, draw_circle, draw_ellipse, draw_poly};
 use rand::RngExt;
 use std::f32::consts::PI;
 
 pub struct ParticleSystem {
-    pub(crate) particles: Vec<Particle>,
+    pub particles: Vec<Particle>,
 }
 
 impl ParticleSystem {
@@ -66,33 +65,51 @@ impl ParticleSystem {
 
     #[inline(always)]
     pub fn update(&mut self, delta: f32) {
-        for p in &mut self.particles {
-            p.update(delta);
+        let random_bool = rand::random_bool(0.5);
+
+        if random_bool {
+            for p in &mut self.particles {
+                p.update(delta);
+            }
+        } else {
+            for p in &mut self.particles {
+                p.update_exponential(delta);
+            }
         }
+
         self.particles.retain(|p| p.is_alive());
     }
 
+    //TODO: Need more work
     #[inline(always)]
-    pub fn render(&self) {
+    pub fn render(&self, _texture: Option<&Texture2D>) {
+        let mut rng = rand::rng();
         for p in &self.particles {
             let alpha = p.alpha();
             if alpha <= 0.0 {
                 continue;
             }
-
             let color = Color::new(p.r, p.g, p.b, p.a * alpha);
             let radius = p.scale * 4.0;
 
-            let mut rng = rand::rng();
+            let shape = rng.random_range(0..5);
 
-            let random_bool = rng.random_bool(0.6);
-
-            if random_bool {
-                draw_circle(p.x, p.y, radius, color);
-            } else {
-                let sides: u8 = rng.random_range(4..24);
-                let rot: f32 = rng.random_range(0.0..PI * 2.0);
-                draw_poly(p.x, p.y, sides, radius, rot, color);
+            match shape {
+                0 => {
+                    draw_circle(p.x, p.y, radius, color);
+                }
+                1 => {
+                    let sides: u8 = rng.random_range(6..12);
+                    let rot: f32 = rng.random_range(0.0..PI * 2.0);
+                    draw_poly(p.x, p.y, sides, radius, rot, color);
+                }
+                3 => {
+                    let rot: f32 = rng.random_range(0.0..PI * 2.0);
+                    draw_ellipse(p.x, p.y, radius, radius, rot, color);
+                }
+                _ => {
+                    draw_circle(p.x, p.y, radius, color);
+                }
             }
         }
     }

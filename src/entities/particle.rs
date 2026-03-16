@@ -51,6 +51,13 @@ impl Particle {
     }
 
     #[inline(always)]
+    pub fn update_squared(&mut self, delta: f32) {
+        self.x += self.vx * delta;
+        self.y += self.vy * delta;
+        self.lifetime -= delta * (self.lifetime / self.lifetime_max).clamp(0.0, 1.0).powi(2);
+    }
+
+    #[inline(always)]
     pub fn update_exponential(&mut self, delta: f32) {
         self.x += self.vx * delta;
         self.y += self.vy * delta;

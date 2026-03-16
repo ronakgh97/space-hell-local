@@ -1,8 +1,10 @@
 use crate::system::state::GameState;
-use macroquad::camera::set_default_camera;
-use macroquad::color::{GREEN, RED, WHITE};
+use macroquad::camera::{set_camera, set_default_camera};
+use macroquad::color::{BLUE, GREEN, RED, WHITE};
 use macroquad::input::mouse_position;
-use macroquad::prelude::{Texture2D, draw_line, draw_text, draw_texture, get_fps};
+use macroquad::prelude::{
+    Texture2D, draw_line, draw_text, draw_texture, get_fps, screen_height, screen_width,
+};
 use macroquad::shapes::draw_circle_lines;
 use rand::RngExt;
 use std::f32::consts::TAU;
@@ -36,11 +38,56 @@ pub fn draw_crosshair(x: f32, y: f32) {
 }
 
 pub fn draw_debug(game_state: &GameState) {
-    set_default_camera(); // Change to screen space for debug text
-
     let camera = &game_state.camera;
     let ship = &game_state.player.spaceship;
     let (m_x, m_y) = mouse_position();
+    let half_w = screen_width() / 2.0;
+    let half_h = screen_height() / 2.0;
+
+    // Set game camera for world space drawing
+    set_camera(&camera.active_camera());
+
+    // Debug lines in WORLD space
+    let ship_x = ship.position.x;
+    let ship_y = ship.position.y;
+    let normal = ship.position.normal;
+    let line_len = 80.0;
+
+    // Ship normal (where ship IS pointing)
+    draw_line(
+        ship_x,
+        ship_y,
+        ship_x + normal.x * line_len,
+        ship_y + normal.y * line_len,
+        4.0,
+        GREEN,
+    );
+
+    // Mouse aim direction (where ship WANTS to point)
+    let aim_dx = m_x - half_w;
+    let aim_dy = m_y - half_h;
+    let aim_angle = aim_dy.atan2(aim_dx);
+    draw_line(
+        ship_x,
+        ship_y,
+        ship_x + aim_angle.cos() * line_len,
+        ship_y + aim_angle.sin() * line_len,
+        4.0,
+        RED,
+    );
+
+    // Camera rotation (where camera is oriented)
+    let cam_angle = camera.rotation;
+    draw_line(
+        ship_x,
+        ship_y,
+        ship_x + cam_angle.cos() * line_len * 0.7,
+        ship_y + cam_angle.sin() * line_len * 0.7,
+        3.0,
+        BLUE,
+    );
+
+    set_default_camera(); // Change to screen space for debug text
 
     draw_text(&format!("FPS: {}", get_fps()), 10.0, 20.0, 20.0, GREEN);
 

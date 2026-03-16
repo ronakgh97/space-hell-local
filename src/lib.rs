@@ -25,14 +25,18 @@ pub fn update_all_systems(game_state: &mut GameState, delta: f32) {
 }
 
 #[inline(always)]
-pub fn render_game(game_state: &GameState, spaceship_texture: &Texture2D) {
+pub fn render_game(
+    game_state: &GameState,
+    spaceship_texture: &Texture2D,
+    particle_texture: Option<&Texture2D>,
+) {
     let camera = &game_state.camera;
 
     set_camera(&camera.active_camera());
     game_state
         .procedural_space
         .render(camera.position.x, camera.position.y);
-    game_state.particle_system.render();
+    game_state.particle_system.render(particle_texture);
     draw_spaceship(game_state, spaceship_texture);
 
     set_default_camera();
